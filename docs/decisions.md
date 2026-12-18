@@ -86,7 +86,7 @@ Why: a form gives the desk structured leads, and crediting people who suggest ca
 
 Context: the desk's agents need a model. On Jan's subscription through Claude Code they cost nothing extra. On the Claude API in Cloudflare every call is metered.
 
-Chosen: a weekly launchd job on Jan's Mac. A daily GitHub Action checks site health separately.
+Chosen: a weekly launchd job on Jan's Mac. A daily GitHub Action checks site health separately (removed under D-030).
 
 Why: no running cost. The cost is that a sleeping Mac delays the run. A missed week is caught up at the next wake, and the report says the run was late. Move to the API only if that delay becomes a problem; metered calls would then go through one budgeted door.
 
@@ -225,4 +225,12 @@ Context: Jan asked how he would know if anyone subscribes, and chose "email for 
 Chosen: when someone confirms, the site emails hello@thedoormanfallacy.com once, with the total of confirmed subscribers and without the address, so a subscriber's address stays in D1 as the privacy page says. The note is sent on confirmation, not on sign-up, so unconfirmed and bot addresses send nothing. The confirmation email carries the person's own unsubscribe link, which keeps working after they confirm.
 
 Why: Jan hears of each real subscriber at once, and the unsubscribe promise on the form and the privacy page is true from the first email.
+
+## D-030 · 2026-12-18 · GitHub Actions only build, test and check the site's own code
+
+Context: GitHub suspended Jan's account from 17 November to mid-December 2026 for Actions use outside its terms. GitHub's terms allow hosted runners only for "the production, testing, deployment, or publication of the software project" of the repository. Jan's ruling: "Actions only build, test, check, deploy or publish the repository's own code. No uptime checks, scraping, calls to outside sites or APIs on a timer, AI content generation, or bots; those run on Cloudflare or this Mac." The site-health workflow added on 2026-11-12 was exactly such a timer: it fetched the live site and both redirects every day.
+
+Chosen: the site-health workflow is removed. Actions keep CI (on pull requests and pushes to master, a few minutes each on ubuntu) and dependabot's weekly updates. The archived copy of the old repository is archived on GitHub, so its dependabot and CI stop. The desk, the archiving, the searches and the agents already run on Jan's Mac, and the release deploys from there.
+
+Why: it is the only use of Actions here outside the terms, and the account depends on staying inside them.
 
