@@ -69,7 +69,7 @@ Install the schedule with `scripts/install-desk-schedule.sh`. It runs the desk f
 To take a case down: delete its file in one commit that says why, and release.
 ## Site health
 
-`.github/workflows/site-health.yml` ([D-012](decisions.md)) fetches the home page and both redirects each day at 06:17 UTC, and GitHub emails Jan when one fails. It runs separately from the desk, so a sleeping Mac cannot hide a broken site. Run it by hand from the repository's Actions tab (Site health, Run workflow).
+Not checked on a schedule yet. A daily GitHub Action did it from 2026-11-12, and was removed on 2026-12-18 ([D-030](decisions.md)): GitHub Actions may only build, test, deploy or publish the repository's own code, and a timer that calls outside sites is outside those terms. A replacement belongs on Cloudflare or this Mac.
 
 ## Email
 
