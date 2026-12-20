@@ -2,7 +2,25 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
-const run = promisify(execFile);
+const execFileAsync = promisify(execFile);
+
+/**
+ * The variables that tell git which repository to use, overriding the folder a command runs in.
+ * A git hook sets them, so a desk run started from one (the tests, under the pre-push hook) would
+ * otherwise act on the hook's repository: once it rewrote the real repository's config.
+ */
+const locationVariables = new Set([
+  'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES',
+  'GIT_COMMON_DIR', 'GIT_NAMESPACE', 'GIT_PREFIX', 'GIT_CEILING_DIRECTORIES', 'GIT_DISCOVERY_ACROSS_FILESYSTEM', 'GIT_QUARANTINE_PATH',
+]);
+
+/** The environment without the variables that point git at another repository. */
+export function gitEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return Object.fromEntries(Object.entries(env).filter(([name]) => !locationVariables.has(name)));
+}
+
+const run = (file: string, args: readonly string[], options: { cwd: string }): Promise<{ stdout: string; stderr: string }> =>
+  execFileAsync(file, args, { ...options, env: gitEnv(process.env) });
 
 /**
  * The case files a run changed or added, as paths from the checkout's root. `ls-files` prints bare

@@ -26,7 +26,7 @@ import { caseSchema, type Case, type IsoDate } from '../src/data/case-schema.ts'
 import { sameOrganisation } from '../src/lib/leads.ts';
 import { dueForReview } from '../src/lib/review.ts';
 import { fetchPage } from './archive.ts';
-import { changedCaseFiles, setAside } from './git.ts';
+import { changedCaseFiles, gitEnv, setAside } from './git.ts';
 import { assessedPath, recentlyAssessed, type Assessed } from './assessed.ts';
 import { clusters, type Triaged } from './clusters.ts';
 import { runTracked } from './processes.ts';
@@ -96,7 +96,7 @@ async function stage(name: string, args: string[]): Promise<string | null> {
 }
 
 async function git(args: string[]): Promise<string> {
-  const { stdout } = await run('git', args);
+  const { stdout } = await run('git', args, { env: gitEnv(process.env) });
   return stdout.trim();
 }
 
