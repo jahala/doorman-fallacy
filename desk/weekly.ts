@@ -27,7 +27,7 @@ import { sameOrganisation } from '../src/lib/leads.ts';
 import { dueForReview } from '../src/lib/review.ts';
 import { fetchPage } from './archive.ts';
 import { changedCaseFiles, gitEnv, setAside } from './git.ts';
-import { assessedPath, recentlyAssessed, type Assessed } from './assessed.ts';
+import { assessedPath, forgetAssessed, recentlyAssessed, type Assessed } from './assessed.ts';
 import { clusters, type Triaged } from './clusters.ts';
 import { runTracked } from './processes.ts';
 import { resolveAssessed, resolveReviewed, routeSuggestions } from './suggestion-routing.ts';
@@ -196,6 +196,7 @@ const creditFor = (cluster: string): string | null =>
 const toDraft = summaries.filter((item) => item.recommendation === 'draft').sort((a, b) => Number(routed.toAssess.has(b.cluster)) - Number(routed.toAssess.has(a.cluster)));
 const drafts: DraftSummary[] = [];
 const drafted = new Map<string, { published: boolean }>();
+const refusedByArchive: string[] = [];
 for (const summary of toDraft.slice(0, maxDrafts)) {
   const summaryFile = path.join(runDir, `draft-summary-${path.basename(summary.file)}`);
   const credit = creditFor(summary.cluster);
@@ -206,6 +207,11 @@ for (const summary of toDraft.slice(0, maxDrafts)) {
   const result = await readJson<DraftSummary>(summaryFile, { organisation: summary.organisation, slug: '', published: false, problems: ['the draft stage stopped early; see its log'], costUsd: 0 });
   drafts.push(result);
   drafted.set(summary.cluster, { published: result.published });
+  if (!result.published && result.problems.some((problem) => /archived copy of .* could not be read|no archived copy for/.test(problem))) refusedByArchive.push(summary.organisation);
+}
+// A draft that failed only because archive.org refused its reads is tried again next week.
+if (refusedByArchive.length > 0) {
+  await writeFile(assessedPath, `${JSON.stringify(forgetAssessed(await readJson<Assessed[]>(assessedPath, []), refusedByArchive, today), null, 2)}\n`);
 }
 
 // 6. Review every case, with what is left of the budget: cases with readers' reports first, then

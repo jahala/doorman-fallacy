@@ -31,3 +31,13 @@ describe('newSourceId', () => {
     expect(newSourceId('Reuters', '2026-11-02', new Set(['reuters-2026-11']))).toBe('reuters-2026-11-b');
   });
 });
+
+describe('checkedDate', () => {
+  it('records the check only when the desk looked and nothing it found was held back', async () => {
+    const { checkedDate } = await import('../../desk/review-material.ts');
+    expect(checkedDate({ today: '2026-12-20', last: '2026-11-12', looked: true, heldBack: false })).toBe('2026-12-20');
+    expect(checkedDate({ today: '2026-12-20', last: '2026-11-12', looked: false, heldBack: false })).toBe('2026-11-12');
+    // News found but held back (the archive refused): keep the old date, so the next search still covers it.
+    expect(checkedDate({ today: '2026-12-20', last: '2026-11-12', looked: true, heldBack: true })).toBe('2026-11-12');
+  });
+});

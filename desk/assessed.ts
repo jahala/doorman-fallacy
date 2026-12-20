@@ -27,3 +27,11 @@ export function rememberAssessed(memory: readonly Assessed[], added: readonly As
 export function recentlyAssessed(memory: readonly Assessed[], today: string): string[] {
   return memory.filter((entry) => daysBetween(entry.date, today) <= recentDays).map((entry) => entry.name);
 }
+
+/**
+ * The memory without today's assessments of these names: a draft that could not publish because
+ * archive.org refused its reads is tried again next week, not skipped for 30 days (2026-12-20).
+ */
+export function forgetAssessed(memory: readonly Assessed[], names: readonly string[], today: string): Assessed[] {
+  return memory.filter((entry) => !(entry.date === today && names.includes(entry.name)));
+}

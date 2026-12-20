@@ -37,3 +37,17 @@ describe('waybackReader', () => {
     expect(missing.asked).toHaveLength(1);
   });
 });
+
+describe('waybackReader pacing', () => {
+  it('waits between reads, so a run never sends archive.org a burst', async () => {
+    const waits: number[] = [];
+    const { fetcher } = answers(200, 200, 200);
+    let now = 0;
+    const read = waybackReader(fetcher, (ms) => { waits.push(ms); now += ms; return Promise.resolve(); }, 5, () => now, 5000);
+    await read(archive);
+    await read(archive);
+    now += 2000;
+    await read(archive);
+    expect(waits).toEqual([5000, 3000]);
+  });
+});
