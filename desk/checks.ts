@@ -106,10 +106,33 @@ export interface ArchiveFinding {
 /** The raw archived page, or null when it cannot be read. */
 export type ReadArchive = (archive: string) => Promise<string | null>;
 
-export const readWaybackRaw: ReadArchive = async (archive) =>
-  fetch(archive.replace(/\/web\/(\d+)\//, '/web/$1id_/'), { signal: AbortSignal.timeout(60_000) })
-    .then(async (response) => (response.ok ? response.text() : null))
-    .catch(() => null);
+/**
+ * Reads an archived copy as captured ("id_", without the Wayback toolbar). archive.org refuses
+ * reads that come in a burst (429) or is briefly busy (5xx), and a desk run reads dozens of copies
+ * in a few minutes: on 2026-12-20 that dropped the news found for three cases and both new cases,
+ * though every copy read fine minutes later. So a busy answer, or none, is tried again after a
+ * wait (Retry-After when archive.org gives one); a copy that is not there (404) fails at once.
+ */
+export function waybackReader(fetcher: typeof fetch, sleep: (ms: number) => Promise<void>, tries = 5): ReadArchive {
+  return async (archive) => {
+    const url = archive.replace(/\/web\/(\d+)\//, '/web/$1id_/');
+    for (let attempt = 1; attempt <= tries; attempt += 1) {
+      let retryAfter = 0;
+      try {
+        const response = await fetcher(url, { signal: AbortSignal.timeout(60_000) });
+        if (response.ok) return await response.text();
+        if (response.status !== 429 && response.status < 500) return null;
+        retryAfter = Number(response.headers.get('retry-after')) || 0;
+      } catch {
+        // No answer: try again.
+      }
+      if (attempt < tries) await sleep(Math.max(retryAfter * 1000, 15_000 * attempt));
+    }
+    return null;
+  };
+}
+
+export const readWaybackRaw: ReadArchive = waybackReader(fetch, (ms) => new Promise((resolve) => setTimeout(resolve, ms)));
 
 /**
  * Check 2: every quote the cites name is found word for word on its source's archived copy.

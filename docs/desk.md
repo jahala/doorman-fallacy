@@ -138,6 +138,7 @@ One sweep in the eight European and Asian languages (1,494 leads) put twelve org
 
 ## Archiving and what the checks cannot see (2026-10-21)
 
+- **archive.org rate-limits reads too.** On 2026-12-20 a weekly run read dozens of archived copies in minutes; archive.org refused some, and the quote check counted each as unreadable, dropping the news found for CCF, DNB and Duolingo and both new cases (Ford, ConnectWise), though every copy read fine minutes later. The reader (`waybackReader` in `desk/checks.ts`) now waits and tries again on a busy answer or none, and fails at once only on a copy that is not there.
 - **archive.org rate-limits.** Drafts run in parallel archive many pages at once and get HTTP 429, so every source fails to archive. Draft one case at a time, a minute apart. Some sites refuse archiving outright (MarketScreener; some investor-results pages), and a case that needs them cannot publish until another source carries the same facts.
 - **A capture of another page.** Save Page Now once reported an analytics frame inside a Yahoo article as the page it saved. The archiver now accepts only a capture of the source's own site, and the case check `archive-other-site` holds every published source to it.
 - **A page that changed.** A France 3 article was edited after the draft read it, and the quoted sentence vanished from both the page and its archive. The quote check is right to stop such a case; it needs a fresh draft from the current text.
