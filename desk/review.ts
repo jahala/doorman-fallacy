@@ -31,7 +31,7 @@ import { askClaude, isDeepseekModel } from './claude.ts';
 import { createDeepseekDoor, deepseekKey } from './deepseek.ts';
 import { createJevDoor } from './jev.ts';
 import { applyReview, dropCiting, emptyReview, parseReview, trimForLength, type Review } from './review-apply.ts';
-import { newSourceId, reviewMaterial, selectCandidates, type Candidate, type ErrorReport } from './review-material.ts';
+import { checkedDate, newSourceId, reviewMaterial, selectCandidates, type Candidate, type ErrorReport } from './review-material.ts';
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -117,6 +117,9 @@ async function withTrim(review: Review): Promise<{ review: Review; problems: str
   return { review: { ...review, remove: [...others, ...[...trimmed.places].map((place) => ({ place, reason: 'length' as const }))] }, problems: [] };
 }
 
+/** Sources holding news that was held back because archive.org refused them; set before writing. */
+let heldBack = new Set<string>();
+
 /** Writes the reviewed case, after the same checks the build runs. */
 async function write(review: Review, newSources: readonly SourceMaterial[], pages: number): Promise<never> {
   const applied = applyReview(current, review, newSources, today);
@@ -125,7 +128,8 @@ async function write(review: Review, newSources: readonly SourceMaterial[], page
   // The check is recorded only when the desk could look: a search answered, or a link was read.
   const looked = searchesAnswered > 0 || pages > 0;
   if (!looked) note('no search answered and no page read, so the date of the last check stays');
-  const rendered = renderCase(applied.draft, applied.sources, looked ? today : current.lastChecked, applied.record);
+  if (heldBack.size > 0) note(`new material held back (${[...heldBack].join(', ')}), so the date of the last check stays and the next search covers it again`);
+  const rendered = renderCase(applied.draft, applied.sources, checkedDate({ today, last: current.lastChecked, looked, heldBack: heldBack.size > 0 }), applied.record);
   if (!rendered.ok) return finish({ reviewed: true, written: false, ...counts, corrections: [], reports: [], problems: rendered.problems });
   const findings = checkCaseText(`${slug}.md`, rendered.text).map((finding) => `case check ${finding.rule}: ${finding.message}`);
   if (findings.length > 0) return finish({ reviewed: true, written: false, ...counts, corrections: [], reports: [], problems: findings });
@@ -282,11 +286,14 @@ const addedCites = statementsOf(review.add).map((item) => item.cite);
 const citedNew = round.sources.filter((source) => addedCites.some((cite) => cite.startsWith(`${source.id}#`)));
 const archived: SourceMaterial[] = [];
 const unusable = new Set<string>();
+// Sources whose archived copy could not be saved or read: what they report waits for a later run.
+const archiveRefused = new Set<string>();
 for (const source of citedNew) {
   const saved = await archive(source.url, sleep);
   if (!saved.ok) {
     note(`archive ${source.id}: ${saved.message}; its statements are dropped`);
     unusable.add(source.id);
+    archiveRefused.add(source.id);
     continue;
   }
   archived.push({ ...source, archive: saved.archive });
@@ -295,6 +302,7 @@ for (const finding of await archiveFindings(addedCites, archived, readWaybackRaw
   if (finding.unreadable || finding.missing.length > 0) {
     note(`quote check ${finding.source}: ${finding.unreadable ? 'archived copy not readable' : `${String(finding.missing.length)} quotes not on the archived copy`}; its statements are dropped`);
     unusable.add(finding.source);
+    if (finding.unreadable) archiveRefused.add(finding.source);
   } else note(`quote check ${finding.source}: ${String(finding.found)}/${String(finding.found)} quotes found on the archived copy`);
 }
 review = { ...review, add: dropCiting(review.add, unusable) };
@@ -315,6 +323,8 @@ if (!newsLeft && (review.remove.some((removal) => removal.reason === 'superseded
   note('no news from a new source is left, so the statements removed as superseded stay, and so do the open questions');
   review = { ...review, remove: review.remove.filter((removal) => removal.reason !== 'superseded'), open: null };
 }
+
+heldBack = new Set([...archiveRefused].filter((id) => addedCites.some((cite) => cite.startsWith(`${id}#`))));
 
 // 6. Trim again for what is left, then apply, render, check, write.
 const final = await withTrim(review);

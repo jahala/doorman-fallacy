@@ -113,11 +113,22 @@ export type ReadArchive = (archive: string) => Promise<string | null>;
  * though every copy read fine minutes later. So a busy answer, or none, is tried again after a
  * wait (Retry-After when archive.org gives one); a copy that is not there (404) fails at once.
  */
-export function waybackReader(fetcher: typeof fetch, sleep: (ms: number) => Promise<void>, tries = 5): ReadArchive {
+export function waybackReader(fetcher: typeof fetch, sleep: (ms: number) => Promise<void>, tries = 5, clock: () => number = Date.now, gapMs = 5000): ReadArchive {
+  // Reads are spaced at least gapMs apart, so a run never sends archive.org a burst: a burst got
+  // the desk's client throttled for hours on 2026-12-20.
+  let lastRead: number | null = null;
+  const paced = async (): Promise<void> => {
+    if (lastRead !== null) {
+      const wait = lastRead + gapMs - clock();
+      if (wait > 0) await sleep(wait);
+    }
+    lastRead = clock();
+  };
   return async (archive) => {
     const url = archive.replace(/\/web\/(\d+)\//, '/web/$1id_/');
     for (let attempt = 1; attempt <= tries; attempt += 1) {
       let retryAfter = 0;
+      await paced();
       try {
         const response = await fetcher(url, { signal: AbortSignal.timeout(60_000) });
         if (response.ok) return await response.text();

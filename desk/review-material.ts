@@ -106,3 +106,12 @@ export function reviewMaterial(read: ReadCase, newSources: readonly SourceMateri
     reports: reports.map((report) => ({ id: report.id, note: report.note, links: report.links })),
   };
 }
+
+/**
+ * The date a review records as its check. It moves only when the desk looked (a search answered or
+ * a page was read) and nothing it found was held back because its archived copy could not be read:
+ * a held-back report must stay inside the next search's window, or it is never found again.
+ */
+export function checkedDate(input: { today: string; last: string; looked: boolean; heldBack: boolean }): string {
+  return input.looked && !input.heldBack ? input.today : input.last;
+}

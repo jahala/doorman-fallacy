@@ -16,3 +16,18 @@ describe('the memory of assessed organisations', () => {
     expect(recentlyAssessed(memory, '2026-11-19')).toEqual([]);
   });
 });
+
+describe('forgetAssessed', () => {
+  it('forgets only the given names assessed today, so a draft the archive refused is tried again next week', async () => {
+    const { forgetAssessed } = await import('../../desk/assessed.ts');
+    const memory = [
+      { name: 'Ford', date: '2026-12-20', recommendation: 'draft' },
+      { name: 'Ford', date: '2026-10-21', recommendation: 'watch' },
+      { name: 'CarMax', date: '2026-12-20', recommendation: 'watch' },
+    ];
+    expect(forgetAssessed(memory, ['Ford'], '2026-12-20')).toEqual([
+      { name: 'Ford', date: '2026-10-21', recommendation: 'watch' },
+      { name: 'CarMax', date: '2026-12-20', recommendation: 'watch' },
+    ]);
+  });
+});
