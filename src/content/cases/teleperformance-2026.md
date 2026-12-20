@@ -44,7 +44,7 @@ updates:
     quote: La direction s'explique et les syndicats dénoncent aussi une "surutilisation" de l'intelligence artificielle.
 corrections: []
 suggestedBy: null
-lastChecked: 2026-11-12
+lastChecked: 2026-12-20
 watch:
   queries:
     - Teleperformance 3 300 postes 2026 Maroc Tunisie Grèce

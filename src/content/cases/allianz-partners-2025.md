@@ -45,7 +45,7 @@ updates:
     quote: Tomas Kunzmann, chief executive of Allianz Partners, confirmed the division will cut between 1,500 and 1,800 jobs across Europe – and said plainly that artificial intelligence is the reason.
 corrections: []
 suggestedBy: null
-lastChecked: 2026-11-12
+lastChecked: 2026-12-20
 watch:
   queries:
     - Allianz Partners AI call centre customer satisfaction 2027

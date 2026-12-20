@@ -43,7 +43,7 @@ updates:
     quote: Torsdag meldte Telenor i en pressemelding at deres kontor i Kristiansand legges ned fra 1. september 2025.
 corrections: []
 suggestedBy: null
-lastChecked: 2026-11-12
+lastChecked: 2026-12-20
 watch:
   queries:
     - Telenor kundeservice 2026 ventetid klager

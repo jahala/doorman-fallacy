@@ -45,7 +45,7 @@ updates:
     quote: The total reduction since the end of 2024 now stands at approximately 45% of our 2028 target.
 corrections: []
 suggestedBy: null
-lastChecked: 2026-11-12
+lastChecked: 2026-12-20
 watch:
   queries:
     - ABN Amro klantenservice wachttijden 2026

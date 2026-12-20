@@ -62,7 +62,7 @@ updates:
     quote: A magistrada determinou ainda que o Mercado Livre admitisse novamente a profissional.
 corrections: []
 suggestedBy: null
-lastChecked: 2026-10-21
+lastChecked: 2026-12-20
 watch:
   queries:
     - Mercado Livre UX writing inteligência artificial 2026

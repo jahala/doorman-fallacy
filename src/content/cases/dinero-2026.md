@@ -28,7 +28,7 @@ updates:
     quote: Her over de sidste seks måneder er AI blevet så god, at den kan tage lige over 71 procent af alle kundehenvendelser, siger han til P1 Morgen.
 corrections: []
 suggestedBy: null
-lastChecked: 2026-10-21
+lastChecked: 2026-12-20
 watch:
   queries:
     - Dinero kundesupport AI Thorborg

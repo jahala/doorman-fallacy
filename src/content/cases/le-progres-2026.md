@@ -46,7 +46,7 @@ updates:
     quote: "\"Plus on va multiplier les erreurs, les non-sens, plus la crise de défiance qu'on connaît déjà va se renforcer\", déplore Jérôme Morin, élu SNJ au \"Progrès\", vendredi sur France Inter."
 corrections: []
 suggestedBy: null
-lastChecked: 2026-11-12
+lastChecked: 2026-12-20
 watch:
   queries:
     - Le Progrès secrétaires de rédaction IA 2027

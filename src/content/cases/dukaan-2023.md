@@ -33,7 +33,7 @@ updates:
     quote: Mr Shah defended his actions and said that the chatbot was more efficient, although he admitted regretting discussing layoffs on Twitter.
 corrections: []
 suggestedBy: null
-lastChecked: 2026-11-12
+lastChecked: 2026-12-20
 watch:
   queries:
     - Dukaan customer support 2026

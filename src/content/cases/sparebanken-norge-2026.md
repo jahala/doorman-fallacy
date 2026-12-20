@@ -38,7 +38,7 @@ updates:
     quote: I en e-post til BA beskriver konsernsjef Jan Erik Kjerpeseth at ansatte som blir vurdert som overtallige vil bli tilbudt en form for sluttpakke.
 corrections: []
 suggestedBy: null
-lastChecked: 2026-11-12
+lastChecked: 2026-12-20
 watch:
   queries:
     - Sparebanken Norge nedbemanning oppsigelser antall årsverk

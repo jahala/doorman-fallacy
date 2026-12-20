@@ -40,7 +40,7 @@ updates:
     quote: In the first quarter of this year, automated systems detected and removed 178 million, or 96.7 percent, of the 184 million videos taken down globally — before they were reviewed by human moderators.
 corrections: []
 suggestedBy: null
-lastChecked: 2026-11-12
+lastChecked: 2026-12-20
 watch:
   queries:
     - TikTok Dublin trust and safety redundancies
