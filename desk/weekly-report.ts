@@ -21,7 +21,7 @@ export interface WeeklyResult {
   readonly reviews: readonly ReviewLine[];
   readonly suggestions: { readonly resolved: number; readonly open: number };
   /** Whether the week's changes reached the live site through `npm run release`. */
-  readonly release: 'released' | 'failed' | 'nothing-to-release' | 'not-a-commit-run';
+  readonly release: 'released' | 'failed' | 'not-landed' | 'nothing-to-release' | 'not-a-commit-run';
   readonly failures: readonly string[];
   readonly costUsd: { readonly sweep: number; readonly assess: number; readonly draft: number; readonly review: number };
   readonly budgetUsd: number;
@@ -45,6 +45,7 @@ function reviewLine(review: ReviewLine): string {
 function releaseLine(release: WeeklyResult['release']): string {
   if (release === 'released') return 'Released to thedoormanfallacy.com.';
   if (release === 'failed') return 'Not released: the release failed, so the site does not show this week\'s changes. See the run\'s log.';
+  if (release === 'not-landed') return 'Not released: the changes could not be committed and pushed. See the failures below.';
   if (release === 'nothing-to-release') return 'Nothing new to release.';
   return 'Not released: a run without --commit changes nothing live.';
 }

@@ -26,6 +26,7 @@ import { caseSchema, type Case, type IsoDate } from '../src/data/case-schema.ts'
 import { sameOrganisation } from '../src/lib/leads.ts';
 import { dueForReview } from '../src/lib/review.ts';
 import { fetchPage } from './archive.ts';
+import { changedCaseFiles, setAside } from './git.ts';
 import { assessedPath, recentlyAssessed, type Assessed } from './assessed.ts';
 import { clusters, type Triaged } from './clusters.ts';
 import { runTracked } from './processes.ts';
@@ -104,7 +105,10 @@ async function git(args: string[]): Promise<string> {
 if (values.commit) {
   const dirty = await git(['status', '--porcelain']);
   if (dirty !== '') {
-    console.error('weekly: --commit needs a clean checkout; this one has changes');
+    // Said where Jan sees it: this once stopped every Monday for a month with no one told.
+    const message = 'The weekly run did not start: its checkout has changes left from an earlier run.';
+    console.error(`weekly: ${message}`);
+    await run('osascript', ['-e', `display notification ${JSON.stringify(message)} with title "Doorman desk"`]).catch(() => undefined);
     process.exit(1);
   }
   await git(['fetch', 'origin']);
@@ -236,7 +240,7 @@ try {
 // what it led to is on master.
 const publishedDrafts = drafts.filter((draft) => draft.published);
 const reviewed = [...reviews.values()].filter((review) => review.written);
-const changed = (await git(['status', '--porcelain', '--', path.join('src', 'content', 'cases')])).split('\n').filter((line) => line !== '').map((line) => line.slice(3));
+const changed = await changedCaseFiles(process.cwd());
 let landed = !values.commit ? false : changed.length === 0;
 if (values.commit && changed.length > 0) {
   try {
@@ -250,6 +254,14 @@ if (values.commit && changed.length > 0) {
     landed = true;
   } catch (error) {
     failures.push(`commit or push: ${error instanceof Error ? error.message.slice(0, 300) : String(error)}`);
+  }
+  // A commit that did not happen leaves the changes behind; set them aside so next week can start.
+  // A commit that was made but not pushed is pushed at the start of the next run.
+  const left = await changedCaseFiles(process.cwd());
+  if (left.length > 0) {
+    const branch = `desk-unlanded-${today}`;
+    const kept = await setAside(process.cwd(), branch, left, `WIP: the desk run of ${today}, not landed\n\nSet aside by the weekly run so the next one can start; see that run's report.`, 'origin/master');
+    failures.push(kept.ok ? `the run's changes were set aside on the local branch ${branch}` : `the run's changes could not be set aside: ${kept.message}`);
   }
 }
 const resolutions: Resolution[] = [...routed.resolved, ...resolveAssessed(routed.toAssess, summaries, drafted), ...resolveReviewed(routed.toCase, routed.reportsForCase, reviews)];
@@ -265,7 +277,7 @@ const resolvedCount = landed ? resolutions.length : 0;
 
 // Release what landed, from this checkout, which now matches master. The release runs every check
 // again and stops at the first failure, so a bad week never reaches the site.
-let release: WeeklyResult['release'] = !values.commit ? 'not-a-commit-run' : 'nothing-to-release';
+let release: WeeklyResult['release'] = !values.commit ? 'not-a-commit-run' : changed.length > 0 && !landed ? 'not-landed' : 'nothing-to-release';
 if (values.commit && landed && changed.length > 0) {
   const ran = await runTracked('npm', ['run', 'release'], { timeoutMs: 30 * 60_000 });
   release = ran.ok ? 'released' : 'failed';
