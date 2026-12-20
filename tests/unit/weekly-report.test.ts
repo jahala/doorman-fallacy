@@ -51,6 +51,7 @@ describe('weeklyReport', () => {
     expect(text).toContain('Released to thedoormanfallacy.com.');
     expect(weeklyReport({ ...result, release: 'failed' })).toContain('Not released: the release failed, so the site does not show this week');
     expect(weeklyReport({ ...result, release: 'nothing-to-release' })).toContain('Nothing new to release.');
+    expect(weeklyReport({ ...result, release: 'not-landed' })).toContain('Not released: the changes could not be committed and pushed.');
   });
 
   it('says when the run was late', () => {
