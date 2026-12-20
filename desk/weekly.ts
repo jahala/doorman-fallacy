@@ -114,6 +114,14 @@ if (values.commit) {
   await git(['fetch', 'origin']);
   if ((await git(['rev-list', 'origin/master..HEAD'])) !== '') await git(['push', 'origin', 'HEAD:master']);
   await git(['checkout', '--detach', 'origin/master']);
+  // Master may have updated the packages since last week; the release checks with what is installed.
+  const installed = await runTracked('npm', ['ci', '--no-audit', '--no-fund'], { timeoutMs: 15 * 60_000 });
+  if (!installed.ok) {
+    const message = `The weekly run did not start: npm ci failed (${installed.message}).`;
+    console.error(`weekly: ${message}`);
+    await run('osascript', ['-e', `display notification ${JSON.stringify(message)} with title "Doorman desk"`]).catch(() => undefined);
+    process.exit(1);
+  }
 }
 
 const state = await readJson<{ lastRun?: string }>(statePath, {});
