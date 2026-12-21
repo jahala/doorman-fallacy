@@ -38,7 +38,7 @@ updates:
     quote: Siemiatkowski also revealed that the business is planning a recruitment drive so that people using its customer services have the option of speaking to a real person rather than a chatbot.
 corrections: []
 suggestedBy: null
-lastChecked: 2026-12-20
+lastChecked: 2026-12-21
 watch:
   queries:
     - Klarna customer service human agents hiring 2026

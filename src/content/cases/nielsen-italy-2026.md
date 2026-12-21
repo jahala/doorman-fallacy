@@ -48,7 +48,7 @@ updates:
     quote: Lunedì prossimo, 13 aprile, ci sarà un primo incontro tra le parti in Confcommercio a Milano.
 corrections: []
 suggestedBy: null
-lastChecked: 2026-12-20
+lastChecked: 2026-12-21
 watch:
   queries:
     - Nielsen Media Service Italy esuberi accordo 2026

@@ -59,7 +59,7 @@ updates:
     quote: The company came to the decision after its customer experience improvements to platform and tools reduced support needs, a spokesperson told CX Dive.
 corrections: []
 suggestedBy: null
-lastChecked: 2026-12-20
+lastChecked: 2026-12-21
 watch:
   queries:
     - Atlassian customer support layoffs 2025

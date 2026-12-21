@@ -34,7 +34,7 @@ updates:
     quote: “I did not expect the amount of blowback,” he recently told the Financial Times.
 corrections: []
 suggestedBy: null
-lastChecked: 2026-10-21
+lastChecked: 2026-12-21
 watch:
   queries:
     - Duolingo contractors AI content quality errors 2026

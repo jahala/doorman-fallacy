@@ -49,7 +49,7 @@ updates:
     quote: "Di fronte a questo scenario, la rappresentante del centrosinistra chiede un'assunzione di responsabilità all'esecutivo, annunciando un'iniziativa formale: \"Il governo non può stare a guardare mentre il costo delle riorganizzazioni viene scaricato sui lavoratori, per questo ho depositato un’interrogazione parlamentare per chiedere chiarimenti\"."
 corrections: []
 suggestedBy: null
-lastChecked: 2026-12-20
+lastChecked: 2026-12-21
 watch:
   queries:
     - Konecta esuberi 2027
